@@ -1,22 +1,29 @@
 /* ============================================
-   KO ZNA ZNA - style.css
+   KO ZNA ZNA - style.css (v0.7)
    1. Varijable  2. Reset  3. Osnova  4. Ekrani
-   5. Forme i dugmad  6. Ekran igre  7. Pomoći
-   8. Rezultat i profil  9. Responzivnost
+   5. Forme i dugmad  6. Daily i kategorije
+   7. Ekran igre  8. Pomoći  9. Rezultat i profil
+   10. Responzivnost
    ============================================ */
 
-/* 1. VARIJABLE (boje na jednom mjestu) */
+/* 1. VARIJABLE (boje i mjere na jednom mjestu) */
 :root {
-  --pozadina-1: #0b1033;
-  --pozadina-2: #2a1458;
-  --kartica: #1a1f4d;
+  --pozadina-1: #090d28;
+  --pozadina-2: #24104e;
+  --kartica: rgba(20, 26, 68, 0.88);
+  --kartica-unutra: rgba(10, 15, 44, 0.72);
   --zlato: #f5c542;
+  --zlato-svijetlo: #ffe07d;
+  --zlato-ivica: rgba(245, 197, 66, 0.35);
+  --zlato-sjaj: rgba(245, 197, 66, 0.22);
   --tekst: #f2f4ff;
-  --tekst-blijedo: #a9b0d9;
+  --tekst-blijedo: #b0b8e2;
+  --ivica-blijedo: rgba(176, 184, 226, 0.22);
   --odabrano: #ff9f1c;
   --tacno: #2ecc71;
   --netacno: #e74c3c;
-  --radijus: 12px;
+  --radijus: 14px;
+  --radijus-mali: 10px;
 }
 
 /* 2. RESET */
@@ -34,155 +41,281 @@
 /* 3. OSNOVA */
 body {
   min-height: 100vh;
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
   color: var(--tekst);
-  background: linear-gradient(160deg, var(--pozadina-1), var(--pozadina-2));
+  background:
+    radial-gradient(circle at 15% 15%, rgba(245, 197, 66, 0.14), transparent 36%),
+    radial-gradient(circle at 85% 20%, rgba(124, 58, 237, 0.28), transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(46, 204, 113, 0.08), transparent 35%),
+    linear-gradient(160deg, var(--pozadina-1), var(--pozadina-2));
   background-attachment: fixed;
   line-height: 1.5;
+  padding: 16px 12px;
 }
 
-h1, h2 {
+h1, h2, h3 {
   color: var(--zlato);
+  letter-spacing: 0.4px;
 }
 
-/* 4. EKRANI (svaki je centrirana kartica) */
+h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* 4. EKRANI (svaki je centrirana staklena kartica) */
 #ekran-pocetni,
 #ekran-kategorije,
 #ekran-igra,
 #ekran-rezultat,
 #ekran-ranglista {
-  max-width: 720px;
+  max-width: 760px;
   margin: 24px auto;
-  padding: 24px;
+  padding: 32px 28px;
   background: var(--kartica);
-  border: 2px solid var(--zlato);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--zlato-ivica);
+  border-top: 3px solid var(--zlato);
   border-radius: var(--radijus);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   text-align: center;
 }
 
 #naslov {
-  font-size: 2.8rem;
-  letter-spacing: 4px;
+  font-size: 3.1rem;
+  font-weight: 800;
+  letter-spacing: 5px;
+  line-height: 1.15;
+  background: linear-gradient(180deg, var(--zlato-svijetlo) 0%, var(--zlato) 60%, #d49b1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px var(--zlato-sjaj));
 }
 
 #podnaslov {
   color: var(--tekst-blijedo);
-  margin-bottom: 20px;
+  font-size: 1.05rem;
+  margin: 6px 0 24px;
 }
 
 /* 5. FORME I DUGMAD */
 label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  color: var(--tekst-blijedo);
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 input[type="text"] {
   width: 100%;
-  max-width: 320px;
-  padding: 10px 14px;
+  max-width: 340px;
+  padding: 12px 16px;
+  font-family: inherit;
   font-size: 1rem;
   color: var(--tekst);
-  background: var(--pozadina-1);
-  border: 2px solid var(--tekst-blijedo);
-  border-radius: var(--radijus);
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: var(--radijus-mali);
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 input[type="text"]:focus {
   outline: none;
   border-color: var(--zlato);
+  box-shadow: 0 0 0 3px var(--zlato-sjaj);
 }
 
 button {
-  padding: 10px 20px;
+  padding: 11px 22px;
   margin: 6px;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--pozadina-1);
-  background: var(--zlato);
-  border: none;
-  border-radius: var(--radijus);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #161103;
+  background: linear-gradient(180deg, var(--zlato-svijetlo), var(--zlato));
+  border: 1px solid rgba(255, 224, 125, 0.5);
+  border-radius: var(--radijus-mali);
+  box-shadow: 0 4px 14px rgba(245, 197, 66, 0.24);
   cursor: pointer;
-  transition: transform 0.1s, filter 0.2s;
+  transition: transform 0.12s, filter 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
 button:hover:not(:disabled) {
-  filter: brightness(1.1);
+  filter: brightness(1.07);
   transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(245, 197, 66, 0.34);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Sekundarna dugmad (manje upadljiva od glavnih) */
+#dugme-ranglista,
+#dugme-pravila,
+#dugme-nazad-kategorije,
+#dugme-nazad-ranglista,
+#dugme-na-pocetnu,
+#dugme-zavrsi {
+  color: var(--tekst);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ivica-blijedo);
+  box-shadow: none;
+}
+
+#dugme-ranglista:hover:not(:disabled),
+#dugme-pravila:hover:not(:disabled),
+#dugme-nazad-kategorije:hover:not(:disabled),
+#dugme-nazad-ranglista:hover:not(:disabled),
+#dugme-na-pocetnu:hover:not(:disabled),
+#dugme-zavrsi:hover:not(:disabled) {
+  border-color: var(--zlato);
+  background: rgba(245, 197, 66, 0.1);
+  color: var(--zlato-svijetlo);
+  box-shadow: none;
 }
 
 #pocetni-rang {
-  margin: 20px 0 10px;
+  display: inline-block;
+  margin: 22px 0 12px;
+  padding: 8px 18px;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--tekst-blijedo);
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: 999px;
+}
+
+#pocetni-meni {
+  margin-top: 6px;
 }
 
 #pravila {
-  margin-top: 16px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: var(--radijus-mali);
   text-align: left;
+}
+
+#pravila h2 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
 }
 
 #pravila ul {
   padding-left: 20px;
+  color: var(--tekst-blijedo);
 }
 
-/* Kartica za Daily izazov */
+#pravila li {
+  margin-bottom: 6px;
+}
+
+/* 6. DAILY IZAZOV I KATEGORIJE */
 #daily-izazov-kartica {
-  padding: 16px;
-  margin: 16px 0;
-  background: var(--pozadina-1);
-  border: 2px solid var(--zlato);
+  padding: 20px;
+  margin: 16px 0 22px;
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.16), rgba(16, 22, 58, 0.92));
+  border: 1px solid var(--zlato);
   border-radius: var(--radijus);
+  box-shadow: 0 8px 24px rgba(245, 197, 66, 0.12);
 }
 
 #daily-status {
   color: var(--tekst-blijedo);
-  margin: 6px 0 10px;
+  font-size: 0.95rem;
+  margin: 6px 0 14px;
 }
 
 /* Kartice kategorija (JS ih ubacuje u #lista-kategorija) */
 #lista-kategorija {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin: 16px 0;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 16px 0 22px;
 }
 
 #lista-kategorija .kategorija-kartica {
-  padding: 16px;
-  background: var(--pozadina-1);
-  border: 2px solid var(--tekst-blijedo);
-  border-radius: var(--radijus);
+  padding: 18px 14px;
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: var(--radijus-mali);
   cursor: pointer;
+  transition: transform 0.12s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 #lista-kategorija .kategorija-kartica:hover {
   border-color: var(--zlato);
+  background: rgba(245, 197, 66, 0.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
-/* 6. EKRAN IGRE */
+/* 7. EKRAN IGRE */
 #igra-zaglavlje {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 20px;
-  font-size: 0.95rem;
+  margin-bottom: 22px;
+  font-size: 0.9rem;
+}
+
+#igra-zaglavlje p {
+  padding: 7px 10px;
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: 8px;
   color: var(--tekst-blijedo);
+  font-weight: 600;
 }
 
 #igra-kategorija {
   grid-column: 1 / -1;
-  color: var(--zlato);
-  font-weight: 600;
+  color: var(--zlato) !important;
+  border-color: var(--zlato-ivica) !important;
+  background: rgba(245, 197, 66, 0.1) !important;
+  font-size: 0.95rem;
+}
+
+#igra-tajmer {
+  color: var(--zlato-svijetlo) !important;
 }
 
 #tekst-pitanja {
-  margin: 20px 0;
-  min-height: 80px;
+  margin: 18px 0 22px;
+  padding: 22px 20px;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.45;
   color: var(--tekst);
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: var(--radijus);
 }
 
 #odgovori {
@@ -193,79 +326,176 @@ button:disabled {
 
 #odgovori button {
   margin: 0;
-  padding: 16px;
+  padding: 16px 18px;
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--tekst);
-  background: var(--pozadina-1);
-  border: 2px solid var(--zlato);
+  background: var(--kartica-unutra);
+  border: 1px solid var(--zlato-ivica);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
   text-align: left;
+  line-height: 1.35;
+}
+
+#odgovori button:hover:not(:disabled) {
+  border-color: var(--zlato);
+  background: rgba(245, 197, 66, 0.12);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
 }
 
 /* Stanja odgovora (JS dodaje ove klase) */
-#odgovori button.odabrano { background: var(--odabrano); color: #000; }
-#odgovori button.tacno    { background: var(--tacno);    color: #000; }
-#odgovori button.netacno  { background: var(--netacno);  color: #fff; }
-#odgovori button.uklonjeno { visibility: hidden; }
+#odgovori button.odabrano {
+  background: var(--odabrano);
+  border-color: var(--odabrano);
+  color: #140d00;
+  box-shadow: 0 0 18px rgba(255, 159, 28, 0.35);
+}
+
+#odgovori button.tacno {
+  background: var(--tacno);
+  border-color: var(--tacno);
+  color: #052312;
+  box-shadow: 0 0 18px rgba(46, 204, 113, 0.35);
+}
+
+#odgovori button.netacno {
+  background: var(--netacno);
+  border-color: var(--netacno);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(231, 76, 60, 0.35);
+}
+
+#odgovori button.uklonjeno {
+  visibility: hidden;
+}
 
 #poruka-odgovora {
   min-height: 28px;
   margin-top: 16px;
+  font-size: 1.02rem;
   font-weight: 700;
 }
 
-/* 7. POMOĆI */
+/* 8. POMOĆI */
 #pomoci {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ivica-blijedo);
 }
 
 #pomoci button {
-  background: transparent;
-  color: var(--zlato);
-  border: 2px solid var(--zlato);
+  margin: 0;
+  padding: 9px 15px;
+  font-size: 0.9rem;
+  background: rgba(245, 197, 66, 0.08);
+  color: var(--zlato-svijetlo);
+  border: 1px solid var(--zlato-ivica);
+  box-shadow: none;
+}
+
+#pomoci button:hover:not(:disabled) {
+  background: rgba(245, 197, 66, 0.2);
+  border-color: var(--zlato);
+  box-shadow: none;
 }
 
 #pomoc-rezultat {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 8px;
+  font-size: 0.92rem;
   color: var(--tekst-blijedo);
 }
 
 #igra-podnozje {
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
-/* 8. REZULTAT I PROFIL */
+/* 9. REZULTAT I PROFIL */
 #ekran-rezultat p,
 #ekran-ranglista p {
   margin: 8px 0;
+  color: var(--tekst-blijedo);
+}
+
+#rezultat-poeni {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--tekst) !important;
 }
 
 #rezultat-nova-titula,
 #rezultat-novi-rang {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--zlato);
+  display: inline-block;
+  margin: 10px 4px;
+  padding: 8px 16px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--zlato-svijetlo) !important;
+  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid var(--zlato-ivica);
+  border-radius: 999px;
+}
+
+#rezultat-dugmad {
+  margin-top: 18px;
+}
+
+#profil-kategorije {
+  margin: 16px 0 24px;
+  padding: 14px;
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: var(--radijus-mali);
 }
 
 #lista-rezultata {
-  max-width: 320px;
-  margin: 12px auto;
+  max-width: 380px;
+  margin: 12px auto 20px;
+  padding: 14px 18px 14px 36px;
+  background: var(--kartica-unutra);
+  border: 1px solid var(--ivica-blijedo);
+  border-radius: var(--radijus-mali);
   text-align: left;
+  color: var(--tekst);
 }
 
-/* 9. RESPONZIVNOST (mobitel) */
+#lista-rezultata li {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#lista-rezultata li:last-child {
+  border-bottom: none;
+}
+
+/* 10. RESPONZIVNOST (mobitel) */
 @media (max-width: 600px) {
-  #naslov { font-size: 2rem; }
+  body {
+    padding: 8px;
+  }
+
+  #naslov {
+    font-size: 2.15rem;
+    letter-spacing: 3px;
+  }
 
   #ekran-pocetni,
   #ekran-kategorije,
   #ekran-igra,
   #ekran-rezultat,
   #ekran-ranglista {
-    margin: 10px;
-    padding: 16px;
+    margin: 8px auto;
+    padding: 20px 16px;
+  }
+
+  #tekst-pitanja {
+    font-size: 1.1rem;
+    padding: 16px 14px;
+    min-height: 76px;
   }
 
   #odgovori {
@@ -274,5 +504,6 @@ button:disabled {
 
   #igra-zaglavlje {
     grid-template-columns: repeat(2, 1fr);
+    font-size: 0.85rem;
   }
 }
