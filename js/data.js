@@ -297,3 +297,47 @@ function removeQuestion(id) {
     (redovi) => redovi.length > 0
   );
 }
+
+/* ============================================
+   SUPABASE (pitanja s interneta)
+   ============================================ */
+const SUPABASE_URL = "https://iugcdycnyhedtucfdfow.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_v7MrU13XfU92bbXBeazppw_gGjoEXNT";
+
+let supabaseKlijent = null;
+
+function dohvatiSupabase() {
+  if (!supabaseKlijent && window.supabase) {
+    supabaseKlijent = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
+  return supabaseKlijent;
+}
+
+// čita sva pitanja iz Supabasea
+function getQuestionsFromSupabase() {
+  const klijent = dohvatiSupabase();
+  if (!klijent) {
+    return Promise.reject(new Error("Supabase biblioteka nije učitana."));
+  }
+  return klijent
+    .from("pitanja")
+    .select("id, kategorija, tezina, pitanje, odgovori, tacan")
+    .order("id")
+    .then(({ data, error }) => {
+      if (error) throw error;
+      return data;
+    });
+}
+
+// pitanja za igru: Supabase, a ako ne uspije, lokalni niz PITANJA
+function loadQuestions() {
+  return getQuestionsFromSupabase()
+    .then((data) => {
+      if (!data || data.length === 0) throw new Error("Tabela je prazna.");
+      return data;
+    })
+    .catch((greska) => {
+      console.warn("Koristim lokalna pitanja:", greska.message);
+      return PITANJA;
+    });
+}

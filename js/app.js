@@ -175,6 +175,7 @@ function prikaziKategorije() {
 }
 
 /* ---------- 6. TOK IGRE ---------- */
+let aktivnaPitanja = PITANJA; // zamijeni se pitanjima iz Supabasea čim stignu
 let stanje = null;
 let tajmerId = null;
 
@@ -183,7 +184,7 @@ function odaberiPitanja(katId) {
   const rezerva = {};
   [1, 2, 3].forEach((tezina) => {
     const mjesaviti = promijesaj(
-      PITANJA.filter((p) => p.kategorija === katId && p.tezina === tezina)
+      aktivnaPITANJA.filter((p) => p.kategorija === katId && p.tezina === tezina)
     );
     glavna.push(...mjesaviti.slice(0, PITANJA_PO_TEZINI));
     rezerva[tezina] = mjesaviti.slice(PITANJA_PO_TEZINI);
@@ -572,6 +573,10 @@ function prikaziProfil() {
 
 /* ---------- 10. POKRETANJE ---------- */
 function pokreni() {
+  loadQuestions().then((pitanja) => {
+  aktivnaPitanja = pitanja;
+});
+  
   // početni ekran
   $("unos-nadimka").value = ucitaj(KLJUC_ZADNJI, "");
   osvjeziPocetniRang();
