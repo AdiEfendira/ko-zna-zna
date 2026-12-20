@@ -14,13 +14,13 @@ const POENI_PO_TEZINI = { 1: 100, 2: 200, 3: 400 };
 /* ---------- RANGOVI (po ukupnim poenima) ---------- */
 const RANGOVI = [
   { naziv: "Početnik",     prag: 0 },
-  { naziv: "Učenik",       prag: 500 },
-  { naziv: "Znatiželjnik", prag: 1500 },
-  { naziv: "Poznavalac",   prag: 3500 },
-  { naziv: "Stručnjak",    prag: 7000 },
-  { naziv: "Majstor",      prag: 12000 },
-  { naziv: "Profesor",     prag: 20000 },
-  { naziv: "Legenda",      prag: 35000 }
+  { naziv: "Učenik",       prag: 1500 },
+  { naziv: "Znatiželjnik", prag: 5000 },
+  { naziv: "Poznavalac",   prag: 12000 },
+  { naziv: "Stručnjak",    prag: 25000 },
+  { naziv: "Majstor",      prag: 45000 },
+  { naziv: "Profesor",     prag: 75000 },
+  { naziv: "Legenda",      prag: 120000 }
 ];
 
 /* ---------- KATEGORIJE I TITULE ---------- */
@@ -30,9 +30,9 @@ const KATEGORIJE = [
     naziv: "Geografija",
     ikona: "🌍",
     ljestvice: [
-      { nivo: 1, titula: "Putnik",    prag: 300,  opis: "Poznaješ glavne gradove i rijeke." },
-      { nivo: 2, titula: "Kartograf", prag: 1200, opis: "Snalaziš se na karti bolje od GPS-a." },
-      { nivo: 3, titula: "Geograf",   prag: 3000, opis: "Svijet ti nema tajni." }
+      { nivo: 1, titula: "Putnik",    prag: 2000,  opis: "Poznaješ glavne gradove i rijeke." },
+      { nivo: 2, titula: "Kartograf", prag: 6000, opis: "Snalaziš se na karti bolje od GPS-a." },
+      { nivo: 3, titula: "Geograf",   prag: 15000, opis: "Svijet ti nema tajni." }
     ]
   },
   {
@@ -40,9 +40,9 @@ const KATEGORIJE = [
     naziv: "Historija",
     ikona: "🏛️",
     ljestvice: [
-      { nivo: 1, titula: "Čitač kronika", prag: 300,  opis: "Znaš najvažnije datume i ličnosti." },
-      { nivo: 2, titula: "Arhivist",      prag: 1200, opis: "Prošlost ti je otvorena knjiga." },
-      { nivo: 3, titula: "Historičar",    prag: 3000, opis: "Povijest pamtiš bolje od udžbenika." }
+      { nivo: 1, titula: "Čitač kronika", prag: 2000,  opis: "Znaš najvažnije datume i ličnosti." },
+      { nivo: 2, titula: "Arhivist",      prag: 6000, opis: "Prošlost ti je otvorena knjiga." },
+      { nivo: 3, titula: "Historičar",    prag: 15000, opis: "Povijest pamtiš bolje od udžbenika." }
     ]
   },
   {
@@ -50,9 +50,9 @@ const KATEGORIJE = [
     naziv: "Nauka",
     ikona: "🔬",
     ljestvice: [
-      { nivo: 1, titula: "Laborant",   prag: 300,  opis: "Snalaziš se u osnovama nauke." },
-      { nivo: 2, titula: "Istraživač", prag: 1200, opis: "Postavljaš prava pitanja i znaš odgovore." },
-      { nivo: 3, titula: "Naučnik",    prag: 3000, opis: "Laboratorij ti je drugi dom." }
+      { nivo: 1, titula: "Laborant",   prag: 2000,  opis: "Snalaziš se u osnovama nauke." },
+      { nivo: 2, titula: "Istraživač", prag: 6000, opis: "Postavljaš prava pitanja i znaš odgovore." },
+      { nivo: 3, titula: "Naučnik",    prag: 15000, opis: "Laboratorij ti je drugi dom." }
     ]
   },
   {
@@ -60,9 +60,29 @@ const KATEGORIJE = [
     naziv: "Bosna i Hercegovina",
     ikona: "🌉",
     ljestvice: [
-      { nivo: 1, titula: "Domaćin",       prag: 300,  opis: "Znaš gradove, rijeke i običaje svoje zemlje." },
-      { nivo: 2, titula: "Kroničar",      prag: 1200, opis: "Pamtiš priče i ličnosti iz bosanske prošlosti." },
-      { nivo: 3, titula: "Čuvar baštine", prag: 3000, opis: "Bosnu poznaješ do posljednjeg kamena." }
+      { nivo: 1, titula: "Domaćin",       prag: 2000,  opis: "Znaš gradove, rijeke i običaje svoje zemlje." },
+      { nivo: 2, titula: "Kroničar",      prag: 6000, opis: "Pamtiš priče i ličnosti iz bosanske prošlosti." },
+      { nivo: 3, titula: "Čuvar baštine", prag: 15000, opis: "Bosnu poznaješ do posljednjeg kamena." }
+    ]
+  },
+  {
+    id: "sport",
+    naziv: "Sport",
+    ikona: "⚽",
+    ljestvice: [
+      { nivo: 1, titula: "Rekreativac", prag: 2000,  opis: "Pratiš sport i znaš osnovna pravila." },
+      { nivo: 2, titula: "Takmičar",    prag: 6000, opis: "Pamtiš rezultate, rekorde i velike turnire." },
+      { nivo: 3, titula: "Šampion",     prag: 15000, opis: "Sportsku historiju znaš napamet." }
+    ]
+  },
+  {
+    id: "kultura",
+    naziv: "Kultura i umjetnost",
+    ikona: "🎭",
+    ljestvice: [
+      { nivo: 1, titula: "Ljubitelj", prag: 2000,  opis: "Znaš poznata djela, pisce i slikare." },
+      { nivo: 2, titula: "Kritičar",  prag: 6000, opis: "Razlikuješ stilove, pokrete i autore." },
+      { nivo: 3, titula: "Mecena",    prag: 15000, opis: "Umjetnost ti je druga priroda." }
     ]
   }
   // Nova kategorija: dodaj objekat ovdje + pitanja sa istim "kategorija" id-em.
@@ -71,7 +91,7 @@ const KATEGORIJE = [
 /* ---------- LOKALNA PITANJA ----------
    Glavni izvor pitanja je Supabase. Ovaj niz se koristi samo
    kao rezerva ako Supabase nije dostupan.
-   Kategorija "bih" je samo u Supabaseu, pa se u rezervi ne nudi.
+   Kategorije "bih", "sport" i "kultura" su samo u Supabaseu, pa se u rezervi ne nude.
    tezina: 1 (lako), 2 (srednje), 3 (teško)
    tacan: indeks tačnog odgovora u nizu "odgovori" (počinje od 0)
    Za svaku kategoriju treba najmanje 6 pitanja po težini
