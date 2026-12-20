@@ -1,9 +1,9 @@
 /* ============================================
-   KO ZNA ZNA - style.css (v0.7)
+   KO ZNA ZNA - style.css (v0.8)
    1. Varijable  2. Reset  3. Osnova  4. Ekrani
    5. Forme i dugmad  6. Daily i kategorije
    7. Ekran igre  8. Pomoći  9. Rezultat i profil
-   10. Responzivnost
+   10. Responzivnost  11. Animacije
    ============================================ */
 
 /* 1. VARIJABLE (boje i mjere na jednom mjestu) */
@@ -41,6 +41,10 @@
 /* 3. OSNOVA */
 body {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
   color: var(--tekst);
   background:
@@ -50,7 +54,7 @@ body {
     linear-gradient(160deg, var(--pozadina-1), var(--pozadina-2));
   background-attachment: fixed;
   line-height: 1.5;
-  padding: 16px 12px;
+  padding: 24px 16px;
 }
 
 h1, h2, h3 {
@@ -75,9 +79,10 @@ h3 {
 #ekran-igra,
 #ekran-rezultat,
 #ekran-ranglista {
-  max-width: 760px;
-  margin: 24px auto;
-  padding: 32px 28px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 36px 36px;
   background: var(--kartica);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -505,5 +510,171 @@ button:disabled {
   #igra-zaglavlje {
     grid-template-columns: repeat(2, 1fr);
     font-size: 0.85rem;
+  }
+}
+
+/* 11. ANIMACIJE */
+
+/* Blagi pokretni sjaj u pozadini */
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(245, 197, 66, 0.14), transparent 34%),
+    radial-gradient(circle at 80% 30%, rgba(124, 58, 237, 0.22), transparent 38%),
+    radial-gradient(circle at 50% 85%, rgba(46, 204, 113, 0.08), transparent 32%);
+  pointer-events: none;
+  z-index: -2;
+  animation: pozadinaSjaj 14s ease-in-out infinite alternate;
+}
+
+/* Suptilna pokretna mreža tačkica po cijeloj pozadini */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(245, 197, 66, 0.16) 1.2px, transparent 1.2px),
+    radial-gradient(rgba(176, 184, 226, 0.1) 1px, transparent 1px);
+  background-size: 90px 90px, 55px 55px;
+  background-position: 0 0, 28px 28px;
+  pointer-events: none;
+  z-index: -1;
+  animation: pozadinaTackice 28s linear infinite;
+}
+
+/* Glatko pojavljivanje aktivnog ekrana */
+#ekran-pocetni,
+#ekran-kategorije,
+#ekran-igra,
+#ekran-rezultat,
+#ekran-ranglista {
+  animation: ulazEkrana 0.35s ease-out both;
+}
+
+/* Blagi zlatni puls na glavnom naslovu */
+#naslov {
+  animation: pulsNaslova 3.5s ease-in-out infinite;
+}
+
+/* Diskretan zlatni sjaj oko Daily izazov kartice */
+#daily-izazov-kartica {
+  animation: pulsDaily 3s ease-in-out infinite;
+}
+
+/* Reakcije na odgovore */
+#odgovori button.odabrano {
+  animation: pulsOdabrano 0.9s ease-in-out infinite;
+}
+
+#odgovori button.tacno {
+  animation: odskokTacno 0.35s ease-out;
+}
+
+#odgovori button.netacno {
+  animation: tresenjeNetacno 0.35s ease-in-out;
+}
+
+/* Bedževi za novu titulu i novi rang */
+#rezultat-nova-titula,
+#rezultat-novi-rang {
+  animation: ulazBedz 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes pozadinaSjaj {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(2%, -2%) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes pozadinaTackice {
+  from {
+    background-position: 0 0, 28px 28px;
+  }
+  to {
+    background-position: 90px 90px, -27px 83px;
+  }
+}
+
+@keyframes ulazEkrana {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulsNaslova {
+  0%, 100% {
+    filter: drop-shadow(0 4px 14px rgba(245, 197, 66, 0.22));
+  }
+  50% {
+    filter: drop-shadow(0 4px 26px rgba(245, 197, 66, 0.48));
+  }
+}
+
+@keyframes pulsDaily {
+  0%, 100% {
+    box-shadow: 0 8px 24px rgba(245, 197, 66, 0.12);
+  }
+  50% {
+    box-shadow: 0 8px 30px rgba(245, 197, 66, 0.28);
+  }
+}
+
+@keyframes pulsOdabrano {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(255, 159, 28, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 159, 28, 0.58);
+  }
+}
+
+@keyframes odskokTacno {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tresenjeNetacno {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+@keyframes ulazBedz {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Poštuj sistemsku postavku za smanjene animacije */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
