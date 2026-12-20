@@ -172,7 +172,8 @@ function prikaziKategorije() {
   const lista = $("lista-kategorija");
   lista.replaceChildren();
 
-  KATEGORIJE.forEach((kat) => {
+  // nudi se samo kategorija koja ima dovoljno pitanja
+  KATEGORIJE.filter((kat) => imaDovoljnoPitanja(kat.id)).forEach((kat) => {
     const poeni = igrac.kategorije[kat.id].poeni;
     const nivo = izracunajNivo(kat, poeni);
 
@@ -202,6 +203,15 @@ let aktivnaPitanja = PITANJA;
 let stanje = null;
 let tajmerId = null;
 
+// Provjerava ima li kategorija dovoljno pitanja u svakoj težini za cijelu rundu
+function imaDovoljnoPitanja(katId) {
+  return [1, 2, 3].every(
+    (tezina) =>
+      aktivnaPitanja.filter((p) => p.kategorija === katId && p.tezina === tezina).length >=
+      PITANJA_PO_TEZINI
+  );
+}
+
 // Po 5 nasumičnih pitanja za svaku težinu, ostala su rezerva za "Preskoči"
 function odaberiPitanja(katId) {
   const glavna = [];
@@ -218,6 +228,7 @@ function odaberiPitanja(katId) {
 
 // Priprema novu rundu i prikazuje prvo pitanje
 function pokreniIgru(katId) {
+  if (!imaDovoljnoPitanja(katId)) return;
   const kategorija = dohvatiKategoriju(katId);
   const { glavna, rezerva } = odaberiPitanja(katId);
 
@@ -619,6 +630,8 @@ function pokreni() {
   // pitanja sa Supabasea (ako ne uspije, ostaju lokalna)
   ucitajPitanja().then((pitanja) => {
     aktivnaPitanja = pitanja;
+    // ako je igrač već na izboru kategorije, osvježi ponudu
+    if (!$("ekran-kategorije").hidden) prikaziKategorije();
   });
 
   // početni ekran

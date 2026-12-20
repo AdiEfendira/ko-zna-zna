@@ -54,6 +54,16 @@ const KATEGORIJE = [
       { nivo: 2, titula: "Istraživač", prag: 1200, opis: "Postavljaš prava pitanja i znaš odgovore." },
       { nivo: 3, titula: "Naučnik",    prag: 3000, opis: "Laboratorij ti je drugi dom." }
     ]
+  },
+  {
+    id: "bih",
+    naziv: "Bosna i Hercegovina",
+    ikona: "🌉",
+    ljestvice: [
+      { nivo: 1, titula: "Domaćin",       prag: 300,  opis: "Znaš gradove, rijeke i običaje svoje zemlje." },
+      { nivo: 2, titula: "Kroničar",      prag: 1200, opis: "Pamtiš priče i ličnosti iz bosanske prošlosti." },
+      { nivo: 3, titula: "Čuvar baštine", prag: 3000, opis: "Bosnu poznaješ do posljednjeg kamena." }
+    ]
   }
   // Nova kategorija: dodaj objekat ovdje + pitanja sa istim "kategorija" id-em.
 ];
@@ -61,6 +71,7 @@ const KATEGORIJE = [
 /* ---------- LOKALNA PITANJA ----------
    Glavni izvor pitanja je Supabase. Ovaj niz se koristi samo
    kao rezerva ako Supabase nije dostupan.
+   Kategorija "bih" je samo u Supabaseu, pa se u rezervi ne nudi.
    tezina: 1 (lako), 2 (srednje), 3 (teško)
    tacan: indeks tačnog odgovora u nizu "odgovori" (počinje od 0)
    Za svaku kategoriju treba najmanje 6 pitanja po težini
