@@ -184,7 +184,7 @@ function odaberiPitanja(katId) {
   const rezerva = {};
   [1, 2, 3].forEach((tezina) => {
     const mjesaviti = promijesaj(
-      aktivnaPITANJA.filter((p) => p.kategorija === katId && p.tezina === tezina)
+      aktivnaPitanja.filter((p) => p.kategorija === katId && p.tezina === tezina)
     );
     glavna.push(...mjesaviti.slice(0, PITANJA_PO_TEZINI));
     rezerva[tezina] = mjesaviti.slice(PITANJA_PO_TEZINI);
