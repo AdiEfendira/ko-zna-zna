@@ -1,5 +1,8 @@
 /* ============================================
    KO ZNA ZNA - app.js
+   Logika igre. Podaci su u data.js, a pitanja
+   se učitavaju preko supabase.js.
+
    1. Pomoćne funkcije   2. Pohrana (localStorage)
    3. Profil, rang, titule   4. Ekrani
    5. Izbor kategorije   6. Tok igre
@@ -8,8 +11,10 @@
 "use strict";
 
 /* ---------- 1. POMOĆNE FUNKCIJE ---------- */
+// Skraćenica za document.getElementById
 const $ = (id) => document.getElementById(id);
 
+// Vraća nasumično promiješanu kopiju niza
 function promijesaj(niz) {
   const kopija = [...niz];
   for (let i = kopija.length - 1; i > 0; i--) {
@@ -19,10 +24,12 @@ function promijesaj(niz) {
   return kopija;
 }
 
+// 1500 postaje "1.500"
 function formatBroj(n) {
   return n.toLocaleString("bs-BA");
 }
 
+// Pravi HTML element s tekstom i klasom
 function napraviElement(tag, tekst, klasa) {
   const el = document.createElement(tag);
   if (tekst !== undefined) el.textContent = tekst;
@@ -37,6 +44,7 @@ const KLJUC_PROFILI = "kzz_profili";
 const KLJUC_REZULTATI = "kzz_rezultati";
 const KLJUC_ZADNJI = "kzz_zadnji";
 
+// Čita vrijednost iz localStorage-a, ili vraća zadanu ako je nema
 function ucitaj(kljuc, zadano) {
   try {
     const sirovo = localStorage.getItem(kljuc);
@@ -46,6 +54,7 @@ function ucitaj(kljuc, zadano) {
   }
 }
 
+// Sprema vrijednost u localStorage (kao JSON)
 function spremi(kljuc, vrijednost) {
   try {
     localStorage.setItem(kljuc, JSON.stringify(vrijednost));
@@ -55,21 +64,25 @@ function spremi(kljuc, vrijednost) {
 }
 
 /* ---------- 3. PROFIL, RANG, TITULE ---------- */
+// Nadimak malim slovima, pa su "Amar" i "amar" isti profil
 function kljucNadimka(nadimak) {
   return nadimak.trim().toLowerCase();
 }
 
+// Prazan profil za novog igrača
 function noviProfil(nadimak) {
   const kategorije = {};
   KATEGORIJE.forEach((k) => (kategorije[k.id] = { poeni: 0, nivo: 0 }));
   return { nadimak: nadimak, ukupniPoeni: 0, kategorije: kategorije, dostignuca: [] };
 }
 
+// Vraća spremljeni profil ili null
 function postojiProfil(nadimak) {
   const svi = ucitaj(KLJUC_PROFILI, {});
   return svi[kljucNadimka(nadimak)] || null;
 }
 
+// Postojeći ili novi profil, dopunjen novim kategorijama
 function dohvatiProfil(nadimak) {
   const profil = postojiProfil(nadimak) || noviProfil(nadimak);
   // ako je dodana nova kategorija nakon kreiranja profila
@@ -79,6 +92,7 @@ function dohvatiProfil(nadimak) {
   return profil;
 }
 
+// Sprema profil i pamti nadimak kao zadnjeg igrača
 function spremiProfil(profil) {
   const svi = ucitaj(KLJUC_PROFILI, {});
   svi[kljucNadimka(profil.nadimak)] = profil;
@@ -86,6 +100,7 @@ function spremiProfil(profil) {
   spremi(KLJUC_ZADNJI, profil.nadimak);
 }
 
+// Najviši rang čiji je prag dostignut
 function dohvatiRang(poeni) {
   let rang = RANGOVI[0];
   RANGOVI.forEach((r) => {
@@ -94,10 +109,12 @@ function dohvatiRang(poeni) {
   return rang;
 }
 
+// Kategorija po id-u
 function dohvatiKategoriju(id) {
   return KATEGORIJE.find((k) => k.id === id);
 }
 
+// Broj dostignutih ljestvica u kategoriji (0 do 3)
 function izracunajNivo(kategorija, poeni) {
   let nivo = 0;
   kategorija.ljestvice.forEach((l) => {
@@ -106,10 +123,12 @@ function izracunajNivo(kategorija, poeni) {
   return nivo;
 }
 
+// Naziv titule za dati nivo
 function titulaNivoa(kategorija, nivo) {
   return nivo === 0 ? "Bez titule" : kategorija.ljestvice[nivo - 1].titula;
 }
 
+// Poruka: koliko poena fali do sljedeće titule
 function tekstSljedeceTitule(kategorija, poeni) {
   const nivo = izracunajNivo(kategorija, poeni);
   if (nivo >= kategorija.ljestvice.length) {
@@ -122,6 +141,7 @@ function tekstSljedeceTitule(kategorija, poeni) {
 /* ---------- 4. EKRANI ---------- */
 const EKRANI = ["ekran-pocetni", "ekran-kategorije", "ekran-igra", "ekran-rezultat", "ekran-ranglista"];
 
+// Prikazuje jedan ekran, a ostale sakriva
 function prikaziEkran(id) {
   EKRANI.forEach((e) => ($(e).hidden = e !== id));
   window.scrollTo(0, 0);
@@ -129,6 +149,7 @@ function prikaziEkran(id) {
 
 let igrac = null; // trenutni profil
 
+// Ispisuje rang i poene igrača čiji je nadimak upisan
 function osvjeziPocetniRang() {
   const nadimak = $("unos-nadimka").value.trim();
   if (!nadimak) {
@@ -146,6 +167,7 @@ function osvjeziPocetniRang() {
 }
 
 /* ---------- 5. IZBOR KATEGORIJE ---------- */
+// Gradi kartice kategorija iz data.js i otvara ekran izbora
 function prikaziKategorije() {
   const lista = $("lista-kategorija");
   lista.replaceChildren();
@@ -175,10 +197,12 @@ function prikaziKategorije() {
 }
 
 /* ---------- 6. TOK IGRE ---------- */
-let aktivnaPitanja = PITANJA; // zamijeni se pitanjima iz Supabasea čim stignu
+// pitanja koja igra koristi: lokalna dok ne stignu ona sa Supabasea
+let aktivnaPitanja = PITANJA;
 let stanje = null;
 let tajmerId = null;
 
+// Po 5 nasumičnih pitanja za svaku težinu, ostala su rezerva za "Preskoči"
 function odaberiPitanja(katId) {
   const glavna = [];
   const rezerva = {};
@@ -192,6 +216,7 @@ function odaberiPitanja(katId) {
   return { glavna, rezerva };
 }
 
+// Priprema novu rundu i prikazuje prvo pitanje
 function pokreniIgru(katId) {
   const kategorija = dohvatiKategoriju(katId);
   const { glavna, rezerva } = odaberiPitanja(katId);
@@ -218,6 +243,7 @@ function pokreniIgru(katId) {
   prikaziPitanje();
 }
 
+// Množilac poena zavisno od broja tačnih zaredom
 function mnozilacSerije(serija) {
   if (serija >= 8) return 2;
   if (serija >= 5) return 1.5;
@@ -225,6 +251,7 @@ function mnozilacSerije(serija) {
   return 1;
 }
 
+// Osvježava igrača, poene, živote, seriju i tajmer na ekranu
 function osvjeziZaglavlje() {
   const kat = stanje.kategorija;
   const nivo = izracunajNivo(kat, igrac.kategorije[kat.id].poeni);
@@ -242,6 +269,7 @@ function osvjeziZaglavlje() {
   $("igra-tajmer").textContent = "Vrijeme: " + stanje.preostalo;
 }
 
+// Uključuje ili isključuje dugmad pomoći
 function osvjeziPomoci() {
   const p = stanje.pomoci;
   const zakljucano = stanje.zakljucano;
@@ -253,6 +281,7 @@ function osvjeziPomoci() {
     zakljucano || p.preskoci || stanje.rezerva[tezina].length === 0;
 }
 
+// Ispisuje trenutno pitanje s promiješanim odgovorima
 function prikaziPitanje() {
   const pitanje = stanje.pitanja[stanje.indeks];
 
@@ -278,6 +307,7 @@ function prikaziPitanje() {
   pokreniTajmer();
 }
 
+// Odbrojava sekunde za pitanje; kad istekne, računa se kao netačno
 function pokreniTajmer() {
   zaustaviTajmer();
   stanje.preostalo = VRIJEME_PO_PITANJU;
@@ -292,6 +322,7 @@ function pokreniTajmer() {
   }, 1000);
 }
 
+// Zaustavlja tajmer
 function zaustaviTajmer() {
   if (tajmerId !== null) {
     clearInterval(tajmerId);
@@ -299,6 +330,7 @@ function zaustaviTajmer() {
   }
 }
 
+// Zaključava odgovor, a rezultat otkriva nakon kratke pauze
 function obradiOdgovor(index) {
   if (!stanje || stanje.zakljucano || stanje.zavrseno) return;
   stanje.zakljucano = true;
@@ -316,6 +348,7 @@ function obradiOdgovor(index) {
   }
 }
 
+// Boji odgovore, dodjeljuje poene ili oduzima život
 function otkrijRezultat(s, index) {
   if (s !== stanje || s.zavrseno) return;
 
@@ -356,6 +389,7 @@ function otkrijRezultat(s, index) {
   dugmeSljedece.hidden = false;
 }
 
+// Sljedeće pitanje ili kraj runde
 function sljedeceIliKraj() {
   if (!stanje || stanje.zavrseno) return;
   if (stanje.krajRunde) {
@@ -367,6 +401,7 @@ function sljedeceIliKraj() {
 }
 
 /* ---------- 7. POMOĆI ---------- */
+// Indeksi odgovora koje 50:50 nije uklonio
 function preostaleOpcije() {
   // indeksi opcija koje nisu uklonjene pomoću 50:50
   const lista = [];
@@ -376,6 +411,7 @@ function preostaleOpcije() {
   return lista;
 }
 
+// Uklanja dva netačna odgovora
 function pomoc5050() {
   if (stanje.zakljucano || stanje.pomoci.petdeset) return;
   stanje.pomoci.petdeset = true;
@@ -393,6 +429,7 @@ function pomoc5050() {
   osvjeziPomoci();
 }
 
+// Simulirani glasovi publike (tačan odgovor je u prednosti)
 function pomocPublika() {
   if (stanje.zakljucano || stanje.pomoci.publika) return;
   stanje.pomoci.publika = true;
@@ -418,6 +455,7 @@ function pomocPublika() {
   osvjeziPomoci();
 }
 
+// Savjet prijatelja; što je pitanje teže, to je manje pouzdan
 function pomocPrijatelj() {
   if (stanje.zakljucano || stanje.pomoci.prijatelj) return;
   stanje.pomoci.prijatelj = true;
@@ -440,6 +478,7 @@ function pomocPrijatelj() {
   osvjeziPomoci();
 }
 
+// Mijenja pitanje rezervnim, bez gubitka poena
 function pomocPreskoci() {
   if (stanje.zakljucano || stanje.pomoci.preskoci) return;
   const tezina = stanje.pitanja[stanje.indeks].tezina;
@@ -453,6 +492,7 @@ function pomocPreskoci() {
 }
 
 /* ---------- 8. KRAJ IGRE ---------- */
+// Upisuje poene u profil i prikazuje ekran rezultata
 function zavrsiIgru(razlog) {
   if (!stanje || stanje.zavrseno) return;
   zaustaviTajmer();
@@ -507,6 +547,7 @@ function zavrsiIgru(razlog) {
   prikaziEkran("ekran-rezultat");
 }
 
+// Dodaje rezultat na rang listu (čuva se najboljih 10)
 function dodajRezultat(nadimak, poeni, kategorija) {
   const rezultati = ucitaj(KLJUC_REZULTATI, []);
   rezultati.push({
@@ -520,6 +561,7 @@ function dodajRezultat(nadimak, poeni, kategorija) {
 }
 
 /* ---------- 9. PROFIL I RANG LISTA ---------- */
+// Prikazuje profil igrača i top 10 rezultata
 function prikaziProfil() {
   let profil = igrac;
   if (!profil) {
@@ -572,11 +614,13 @@ function prikaziProfil() {
 }
 
 /* ---------- 10. POKRETANJE ---------- */
+// Povezuje dugmad s funkcijama i učitava pitanja
 function pokreni() {
-  loadQuestions().then((pitanja) => {
-  aktivnaPitanja = pitanja;
-});
-  
+  // pitanja sa Supabasea (ako ne uspije, ostaju lokalna)
+  ucitajPitanja().then((pitanja) => {
+    aktivnaPitanja = pitanja;
+  });
+
   // početni ekran
   $("unos-nadimka").value = ucitaj(KLJUC_ZADNJI, "");
   osvjeziPocetniRang();
