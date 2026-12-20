@@ -6,6 +6,7 @@
    ============================================ */
 
 /* ---------- POSTAVKE IGRE ---------- */
+const BROJ_PITANJA_DAILY = 10;        // broj pitanja u dnevnom izazovu
 const PITANJA_PO_TEZINI = 5;          // 3 težine x 5 = 15 pitanja po rundi
 const BROJ_ZIVOTA = 3;
 const VRIJEME_PO_PITANJU = 30;        // sekunde

@@ -129,6 +129,20 @@ button:disabled {
   padding-left: 20px;
 }
 
+/* Kartica za Daily izazov */
+#daily-izazov-kartica {
+  padding: 16px;
+  margin: 16px 0;
+  background: var(--pozadina-1);
+  border: 2px solid var(--zlato);
+  border-radius: var(--radijus);
+}
+
+#daily-status {
+  color: var(--tekst-blijedo);
+  margin: 6px 0 10px;
+}
+
 /* Kartice kategorija (JS ih ubacuje u #lista-kategorija) */
 #lista-kategorija {
   display: grid;

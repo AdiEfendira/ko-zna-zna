@@ -39,6 +39,37 @@ function napraviElement(tag, tekst, klasa) {
 
 const SLOVA = ["A", "B", "C", "D"];
 
+// Vraća današnji datum u formatu "YYYY-MM-DD"
+function danasnjiDatum() {
+  const sada = new Date();
+  const g = sada.getFullYear();
+  const m = String(sada.getMonth() + 1).padStart(2, "0");
+  const d = String(sada.getDate()).padStart(2, "0");
+  return g + "-" + m + "-" + d;
+}
+
+// Jednostavan deterministički generator brojeva na osnovu teksta (datuma)
+function napraviGenerator(sjemeTekst) {
+  let sjeme = 0;
+  for (let i = 0; i < sjemeTekst.length; i++) {
+    sjeme = (sjeme * 31 + sjemeTekst.charCodeAt(i)) >>> 0;
+  }
+  return function () {
+    sjeme = (sjeme * 1664525 + 1013904223) >>> 0;
+    return sjeme / 4294967296;
+  };
+}
+
+// Miješa kopiju niza koristeći zadani generator (da svi dobiju isti redoslijed)
+function promijesajSaGeneratorom(niz, sljedeciBroj) {
+  const kopija = [...niz];
+  for (let i = kopija.length - 1; i > 0; i--) {
+    const j = Math.floor(sljedeciBroj() * (i + 1));
+    [kopija[i], kopija[j]] = [kopija[j], kopija[i]];
+  }
+  return kopija;
+}
+
 /* ---------- 2. POHRANA ---------- */
 const KLJUC_PROFILI = "kzz_profili";
 const KLJUC_REZULTATI = "kzz_rezultati";
@@ -73,7 +104,8 @@ function kljucNadimka(nadimak) {
 function noviProfil(nadimak) {
   const kategorije = {};
   KATEGORIJE.forEach((k) => (kategorije[k.id] = { poeni: 0, nivo: 0 }));
-  return { nadimak: nadimak, ukupniPoeni: 0, kategorije: kategorije, dostignuca: [] };
+  return { nadimak: nadimak, ukupniPoeni: 0, kategorije: kategorije, dostignuca: [], 
+zadnjiDaily: "" };
 }
 
 // Vraća spremljeni profil ili null
@@ -89,6 +121,7 @@ function dohvatiProfil(nadimak) {
   KATEGORIJE.forEach((k) => {
     if (!profil.kategorije[k.id]) profil.kategorije[k.id] = { poeni: 0, nivo: 0 };
   });
+    if (profil.zadnjiDaily === undefined) profil.zadnjiDaily = "";
   return profil;
 }
 
@@ -169,6 +202,12 @@ function osvjeziPocetniRang() {
 /* ---------- 5. IZBOR KATEGORIJE ---------- */
 // Gradi kartice kategorija iz data.js i otvara ekran izbora
 function prikaziKategorije() {
+    const odigranoDanas = igrac.zadnjiDaily === danasnjiDatum();
+  $("dugme-daily-izazov").disabled = odigranoDanas || aktivnaPitanja.length < BROJ_PITANJA_DAILY;
+  $("daily-status").textContent = odigranoDanas
+    ? "Odigrano danas — vrati se sutra za novi izazov!"
+    : BROJ_PITANJA_DAILY + " pitanja — ista za sve igrače danas!";
+
   const lista = $("lista-kategorija");
   lista.replaceChildren();
 
@@ -254,6 +293,42 @@ function pokreniIgru(katId) {
   prikaziPitanje();
 }
 
+// Bira ista pitanja za sve igrače na osnovu današnjeg datuma
+function odaberiDailyPitanja() {
+  const generator = napraviGenerator("kzz-" + danasnjiDatum());
+  const promijesana = promijesajSaGeneratorom(aktivnaPitanja, generator);
+  const izabrana = promijesana.slice(0, BROJ_PITANJA_DAILY);
+  return izabrana.sort((a, b) => a.tezina - b.tezina);
+}
+
+// Pokreće dnevni izazov (jednom dnevno po profilu)
+function pokreniDailyIzazov() {
+  if (!igrac || igrac.zadnjiDaily === danasnjiDatum()) return;
+  if (aktivnaPitanja.length < BROJ_PITANJA_DAILY) return;
+
+  stanje = {
+    jeDaily: true,
+    kategorija: { id: "daily", naziv: "Daily izazov", ikona: "📅", ljestvice: [] },
+    pitanja: odaberiDailyPitanja(),
+    rezerva: { 1: [], 2: [], 3: [] },
+    indeks: 0,
+    poeni: 0,
+    zivoti: BROJ_ZIVOTA,
+    serija: 0,
+    najduzaSerija: 0,
+    tacnih: 0,
+    pomoci: { petdeset: false, publika: false, prijatelj: false, preskoci: true },
+    zakljucano: false,
+    preostalo: VRIJEME_PO_PITANJU,
+    opcije: [],
+    zavrseno: false,
+    krajRunde: false
+  };
+
+  prikaziEkran("ekran-igra");
+  prikaziPitanje();
+}
+
 // Množilac poena zavisno od broja tačnih zaredom
 function mnozilacSerije(serija) {
   if (serija >= 8) return 2;
@@ -265,11 +340,15 @@ function mnozilacSerije(serija) {
 // Osvježava igrača, poene, živote, seriju i tajmer na ekranu
 function osvjeziZaglavlje() {
   const kat = stanje.kategorija;
-  const nivo = izracunajNivo(kat, igrac.kategorije[kat.id].poeni);
   $("igra-igrac").textContent =
     igrac.nadimak + " (" + dohvatiRang(igrac.ukupniPoeni).naziv + ")";
-  $("igra-kategorija").textContent =
-    kat.ikona + " " + kat.naziv + " | Titula: " + titulaNivoa(kat, nivo);
+  if (stanje.jeDaily) {
+    $("igra-kategorija").textContent = kat.ikona + " " + kat.naziv + " | " + danasnjiDatum();
+  } else {
+    const nivo = izracunajNivo(kat, igrac.kategorije[kat.id].poeni);
+    $("igra-kategorija").textContent =
+      kat.ikona + " " + kat.naziv + " | Titula: " + titulaNivoa(kat, nivo);
+  }
   $("igra-napredak").textContent =
     "Pitanje " + (stanje.indeks + 1) + " / " + stanje.pitanja.length;
   $("igra-zivoti").textContent =
@@ -510,17 +589,29 @@ function zavrsiIgru(razlog) {
   stanje.zavrseno = true;
 
   const kat = stanje.kategorija;
-  const podaciKat = igrac.kategorije[kat.id];
-  const nivoPrije = izracunajNivo(kat, podaciKat.poeni);
   const rangPrije = dohvatiRang(igrac.ukupniPoeni);
+  let nivoPrije = 0;
+  let nivoPoslije = 0;
+  let tekstKategorije = "";
 
-  podaciKat.poeni += stanje.poeni;
-  igrac.ukupniPoeni += stanje.poeni;
+  if (stanje.jeDaily) {
+    igrac.ukupniPoeni += stanje.poeni;
+    igrac.zadnjiDaily = danasnjiDatum();
+    tekstKategorije =
+      "+" + formatBroj(stanje.poeni) + " poena u ukupnom zbiru (Daily izazov završen za danas).";
+  } else {
+    const podaciKat = igrac.kategorije[kat.id];
+    nivoPrije = izracunajNivo(kat, podaciKat.poeni);
+    podaciKat.poeni += stanje.poeni;
+    igrac.ukupniPoeni += stanje.poeni;
+    nivoPoslije = izracunajNivo(kat, podaciKat.poeni);
+    podaciKat.nivo = nivoPoslije;
+    tekstKategorije =
+      "+" + formatBroj(stanje.poeni) + " poena u kategoriji " + kat.naziv + ". " +
+      tekstSljedeceTitule(kat, podaciKat.poeni);
+  }
 
-  const nivoPoslije = izracunajNivo(kat, podaciKat.poeni);
-  podaciKat.nivo = nivoPoslije;
   const rangPoslije = dohvatiRang(igrac.ukupniPoeni);
-
   spremiProfil(igrac);
   dodajRezultat(igrac.nadimak, stanje.poeni, kat.naziv);
 
@@ -535,12 +626,10 @@ function zavrsiIgru(razlog) {
   $("rezultat-tacnih").textContent =
     "Tačnih odgovora: " + stanje.tacnih + " / " + stanje.pitanja.length;
   $("rezultat-serija").textContent = "Najduža serija: " + stanje.najduzaSerija;
-  $("rezultat-kategorija").textContent =
-    "+" + formatBroj(stanje.poeni) + " poena u kategoriji " + kat.naziv + ". " +
-    tekstSljedeceTitule(kat, podaciKat.poeni);
+  $("rezultat-kategorija").textContent = tekstKategorije;
 
   const novaTitula = $("rezultat-nova-titula");
-  if (nivoPoslije > nivoPrije) {
+  if (!stanje.jeDaily && nivoPoslije > nivoPrije) {
     novaTitula.textContent = "Nova titula: postao si " + titulaNivoa(kat, nivoPoslije) + "!";
     novaTitula.hidden = false;
   } else {
@@ -658,6 +747,7 @@ function pokreni() {
     osvjeziPocetniRang();
     prikaziEkran("ekran-pocetni");
   });
+  $("dugme-daily-izazov").addEventListener("click", pokreniDailyIzazov);
 
   // igra
   for (let i = 0; i < 4; i++) {
