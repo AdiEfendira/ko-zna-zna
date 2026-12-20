@@ -1,0 +1,264 @@
+/* ============================================
+   KO ZNA ZNA - style.css
+   1. Varijable  2. Reset  3. Osnova  4. Ekrani
+   5. Forme i dugmad  6. Ekran igre  7. Pomoći
+   8. Rezultat i profil  9. Responzivnost
+   ============================================ */
+
+/* 1. VARIJABLE (boje na jednom mjestu) */
+:root {
+  --pozadina-1: #0b1033;
+  --pozadina-2: #2a1458;
+  --kartica: #1a1f4d;
+  --zlato: #f5c542;
+  --tekst: #f2f4ff;
+  --tekst-blijedo: #a9b0d9;
+  --odabrano: #ff9f1c;
+  --tacno: #2ecc71;
+  --netacno: #e74c3c;
+  --radijus: 12px;
+}
+
+/* 2. RESET */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Atribut hidden mora uvijek skrivati element */
+[hidden] {
+  display: none !important;
+}
+
+/* 3. OSNOVA */
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--tekst);
+  background: linear-gradient(160deg, var(--pozadina-1), var(--pozadina-2));
+  background-attachment: fixed;
+  line-height: 1.5;
+}
+
+h1, h2 {
+  color: var(--zlato);
+}
+
+/* 4. EKRANI (svaki je centrirana kartica) */
+#ekran-pocetni,
+#ekran-kategorije,
+#ekran-igra,
+#ekran-rezultat,
+#ekran-ranglista {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 24px;
+  background: var(--kartica);
+  border: 2px solid var(--zlato);
+  border-radius: var(--radijus);
+  text-align: center;
+}
+
+#naslov {
+  font-size: 2.8rem;
+  letter-spacing: 4px;
+}
+
+#podnaslov {
+  color: var(--tekst-blijedo);
+  margin-bottom: 20px;
+}
+
+/* 5. FORME I DUGMAD */
+label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+input[type="text"] {
+  width: 100%;
+  max-width: 320px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  color: var(--tekst);
+  background: var(--pozadina-1);
+  border: 2px solid var(--tekst-blijedo);
+  border-radius: var(--radijus);
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--zlato);
+}
+
+button {
+  padding: 10px 20px;
+  margin: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--pozadina-1);
+  background: var(--zlato);
+  border: none;
+  border-radius: var(--radijus);
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.2s;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#pocetni-rang {
+  margin: 20px 0 10px;
+  color: var(--tekst-blijedo);
+}
+
+#pravila {
+  margin-top: 16px;
+  text-align: left;
+}
+
+#pravila ul {
+  padding-left: 20px;
+}
+
+/* Kartice kategorija (JS ih ubacuje u #lista-kategorija) */
+#lista-kategorija {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+#lista-kategorija .kategorija-kartica {
+  padding: 16px;
+  background: var(--pozadina-1);
+  border: 2px solid var(--tekst-blijedo);
+  border-radius: var(--radijus);
+  cursor: pointer;
+}
+
+#lista-kategorija .kategorija-kartica:hover {
+  border-color: var(--zlato);
+}
+
+/* 6. EKRAN IGRE */
+#igra-zaglavlje {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+  color: var(--tekst-blijedo);
+}
+
+#igra-kategorija {
+  grid-column: 1 / -1;
+  color: var(--zlato);
+  font-weight: 600;
+}
+
+#tekst-pitanja {
+  margin: 20px 0;
+  min-height: 80px;
+  color: var(--tekst);
+}
+
+#odgovori {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+#odgovori button {
+  margin: 0;
+  padding: 16px;
+  color: var(--tekst);
+  background: var(--pozadina-1);
+  border: 2px solid var(--zlato);
+  text-align: left;
+}
+
+/* Stanja odgovora (JS dodaje ove klase) */
+#odgovori button.odabrano { background: var(--odabrano); color: #000; }
+#odgovori button.tacno    { background: var(--tacno);    color: #000; }
+#odgovori button.netacno  { background: var(--netacno);  color: #fff; }
+#odgovori button.uklonjeno { visibility: hidden; }
+
+#poruka-odgovora {
+  min-height: 28px;
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+/* 7. POMOĆI */
+#pomoci {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+#pomoci button {
+  background: transparent;
+  color: var(--zlato);
+  border: 2px solid var(--zlato);
+}
+
+#pomoc-rezultat {
+  width: 100%;
+  margin-top: 10px;
+  color: var(--tekst-blijedo);
+}
+
+#igra-podnozje {
+  margin-top: 20px;
+}
+
+/* 8. REZULTAT I PROFIL */
+#ekran-rezultat p,
+#ekran-ranglista p {
+  margin: 8px 0;
+}
+
+#rezultat-nova-titula,
+#rezultat-novi-rang {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--zlato);
+}
+
+#lista-rezultata {
+  max-width: 320px;
+  margin: 12px auto;
+  text-align: left;
+}
+
+/* 9. RESPONZIVNOST (mobitel) */
+@media (max-width: 600px) {
+  #naslov { font-size: 2rem; }
+
+  #ekran-pocetni,
+  #ekran-kategorije,
+  #ekran-igra,
+  #ekran-rezultat,
+  #ekran-ranglista {
+    margin: 10px;
+    padding: 16px;
+  }
+
+  #odgovori {
+    grid-template-columns: 1fr;
+  }
+
+  #igra-zaglavlje {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

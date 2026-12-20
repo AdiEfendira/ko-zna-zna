@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ko zna zna</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 1. POČETNI EKRAN -->
+  <section id="ekran-pocetni">
+    <h1 id="naslov">KO ZNA ZNA</h1>
+    <p id="podnaslov">Da vidimo ko zna!</p>
+
+    <form id="forma-igrac">
+      <label for="unos-nadimka">Tvoj nadimak</label>
+      <input type="text" id="unos-nadimka" maxlength="15" required>
+      <button type="submit" id="dugme-igraj">Igraj</button>
+    </form>
+
+    <p id="pocetni-rang">Rang: Početnik | Poeni: 0</p>
+
+    <div id="pocetni-meni">
+      <button type="button" id="dugme-ranglista">Rang lista i profil</button>
+      <button type="button" id="dugme-pravila">Pravila</button>
+    </div>
+
+    <div id="pravila" hidden>
+      <h2>Pravila</h2>
+      <ul>
+        <li>Runda ima 15 pitanja rastuće težine.</li>
+        <li>Imaš 3 života, pogrešan odgovor oduzima jedan.</li>
+        <li>Brži odgovor i serija tačnih donose više poena.</li>
+        <li>Svaku pomoć možeš iskoristiti jednom po igri.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. IZBOR KATEGORIJE -->
+  <section id="ekran-kategorije" hidden>
+    <h2>Izaberi kategoriju</h2>
+    <div id="lista-kategorija"></div>
+    <button type="button" id="dugme-nazad-kategorije">Nazad</button>
+  </section>
+
+  <!-- 3. EKRAN IGRE -->
+  <section id="ekran-igra" hidden>
+
+    <header id="igra-zaglavlje">
+      <p id="igra-igrac">Igrač</p>
+      <p id="igra-kategorija">Kategorija: Geografija | Titula: Putnik</p>
+      <p id="igra-napredak">Pitanje 1 / 15</p>
+      <p id="igra-zivoti">Životi: 3</p>
+      <p id="igra-poeni">Poeni: 0</p>
+      <p id="igra-serija">Serija: 0</p>
+      <p id="igra-tajmer">Vrijeme: 30</p>
+    </header>
+
+    <main id="igra-glavni">
+      <h2 id="tekst-pitanja">Ovdje ide tekst pitanja.</h2>
+
+      <div id="odgovori">
+        <button type="button" id="odgovor-0" data-index="0">A</button>
+        <button type="button" id="odgovor-1" data-index="1">B</button>
+        <button type="button" id="odgovor-2" data-index="2">C</button>
+        <button type="button" id="odgovor-3" data-index="3">D</button>
+      </div>
+
+      <p id="poruka-odgovora"></p>
+    </main>
+
+    <aside id="pomoci">
+      <button type="button" id="pomoc-50-50">50:50</button>
+      <button type="button" id="pomoc-publika">Pitaj publiku</button>
+      <button type="button" id="pomoc-prijatelj">Nazovi prijatelja</button>
+      <button type="button" id="pomoc-preskoci">Preskoči</button>
+      <div id="pomoc-rezultat"></div>
+    </aside>
+
+    <footer id="igra-podnozje">
+      <button type="button" id="dugme-sljedece-pitanje" hidden>Sljedeće pitanje</button>
+      <button type="button" id="dugme-zavrsi">Završi igru</button>
+    </footer>
+
+  </section>
+
+  <!-- 4. EKRAN REZULTATA -->
+  <section id="ekran-rezultat" hidden>
+    <h2 id="rezultat-naslov">Kraj igre</h2>
+    <p id="rezultat-poeni">Poeni u igri: 0</p>
+    <p id="rezultat-tacnih">Tačnih odgovora: 0 / 15</p>
+    <p id="rezultat-serija">Najduža serija: 0</p>
+    <p id="rezultat-kategorija">Ovdje ide napredak u kategoriji.</p>
+    <p id="rezultat-nova-titula" hidden></p>
+    <p id="rezultat-novi-rang" hidden></p>
+    <div id="rezultat-dugmad">
+      <button type="button" id="dugme-igraj-ponovo">Igraj ponovo</button>
+      <button type="button" id="dugme-na-pocetnu">Početna</button>
+    </div>
+  </section>
+
+  <!-- 5. RANG LISTA I PROFIL -->
+  <section id="ekran-ranglista" hidden>
+    <h2>Profil</h2>
+    <p id="profil-nadimak">Nadimak</p>
+    <p id="profil-rang">Rang: Početnik</p>
+    <p id="profil-ukupni-poeni">Ukupni poeni: 0</p>
+    <div id="profil-kategorije"></div>
+
+    <h2>Top 10 rezultata</h2>
+    <ol id="lista-rezultata"></ol>
+
+    <button type="button" id="dugme-nazad-ranglista">Nazad</button>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
