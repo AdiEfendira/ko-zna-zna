@@ -104,8 +104,7 @@ function kljucNadimka(nadimak) {
 function noviProfil(nadimak) {
   const kategorije = {};
   KATEGORIJE.forEach((k) => (kategorije[k.id] = { poeni: 0, nivo: 0 }));
-  return { nadimak: nadimak, ukupniPoeni: 0, kategorije: kategorije, dostignuca: [], 
-zadnjiDaily: "" };
+  return { nadimak: nadimak, ukupniPoeni: 0, kategorije: kategorije, dostignuca: [], zadnjiDaily: "" };
 }
 
 // Vraća spremljeni profil ili null
@@ -121,7 +120,7 @@ function dohvatiProfil(nadimak) {
   KATEGORIJE.forEach((k) => {
     if (!profil.kategorije[k.id]) profil.kategorije[k.id] = { poeni: 0, nivo: 0 };
   });
-    if (profil.zadnjiDaily === undefined) profil.zadnjiDaily = "";
+  if (profil.zadnjiDaily === undefined) profil.zadnjiDaily = "";
   return profil;
 }
 
@@ -202,7 +201,7 @@ function osvjeziPocetniRang() {
 /* ---------- 5. IZBOR KATEGORIJE ---------- */
 // Gradi kartice kategorija iz data.js i otvara ekran izbora
 function prikaziKategorije() {
-    const odigranoDanas = igrac.zadnjiDaily === danasnjiDatum();
+  const odigranoDanas = igrac.zadnjiDaily === danasnjiDatum();
   $("dugme-daily-izazov").disabled = odigranoDanas || aktivnaPitanja.length < BROJ_PITANJA_DAILY;
   $("daily-status").textContent = odigranoDanas
     ? "Odigrano danas — vrati se sutra za novi izazov!"
